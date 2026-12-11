@@ -1,0 +1,38 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
+  body {
+    color: #1a1d20;
+    background-color: #ffffff;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    overflow-x: clip;
+  }
+}
+
+.bg-blush-gradient {
+  background: linear-gradient(180deg, #fff0f2 0%, #ffffff 100%);
+}
+
+.bg-soft-blue-gradient {
+  background: linear-gradient(135deg, #0d6efd 0%, #0b4db8 55%, #083b8c 100%);
+}
+
+.bg-catalog-banner {
+  background: linear-gradient(120deg, #0e5cd6 0%, #0d6efd 48%, #0ea5e9 100%);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
