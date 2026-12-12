@@ -11,10 +11,10 @@ import {
   ShoppingCart,
   Store,
   X,
-  Wrench,
 } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
 import { COMPANY_INFO } from "@/data/company";
+import { trackEvent } from "@/lib/site";
 import CategoryIcon from "./CategoryIcon";
 
 export default function Navbar() {
@@ -44,8 +44,12 @@ export default function Navbar() {
         <div className="flex items-center justify-between h-[72px] sm:h-[76px] gap-3">
           {/* Left: Brand Logo Lockup */}
           <Link href="/" className="flex items-center gap-2 sm:gap-2.5 shrink-0 group">
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-brand-blue flex items-center justify-center text-white shadow-sm group-hover:bg-brand-blueDark transition shrink-0">
-              <Wrench className="w-4 h-4 sm:w-5 sm:h-5" />
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-brand-blueSoft/70 border border-brand-blue/15 p-1 flex items-center justify-center shadow-sm group-hover:scale-105 transition shrink-0">
+              <img
+                src="/logo.png"
+                alt="Logo CV Nia Jaya Abadi"
+                className="w-full h-full object-contain"
+              />
             </div>
             <div className="leading-tight">
               <span className="block text-[14px] sm:text-[15px] font-bold tracking-tight text-[#1A1D20] whitespace-nowrap">
@@ -147,6 +151,7 @@ export default function Navbar() {
               href={COMPANY_INFO.inaprocUrl}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => trackEvent("click_inaproc", { location: "navbar_desktop" })}
               className="inline-flex items-center gap-1.5 bg-brand-redSoft hover:bg-brand-red text-brand-red hover:text-white font-semibold text-[13px] px-3.5 py-2.5 rounded-[8px] border border-brand-red/20 transition whitespace-nowrap"
             >
               <Store className="w-3.5 h-3.5" />

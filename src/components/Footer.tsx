@@ -10,10 +10,10 @@ import {
   Phone,
   ShieldCheck,
   Store,
-  Wrench,
   CheckCircle2,
 } from "lucide-react";
 import { COMPANY_INFO, getWhatsAppUrl } from "@/data/company";
+import { trackEvent } from "@/lib/site";
 
 export default function Footer() {
   const [email, setEmail] = useState("");
@@ -33,8 +33,12 @@ export default function Footer() {
           {/* Column 1: Brand & Legal */}
           <div className="space-y-4">
             <div className="flex items-center gap-2.5">
-              <div className="w-10 h-10 rounded-xl bg-brand-blue flex items-center justify-center text-white">
-                <Wrench className="w-5 h-5" />
+              <div className="w-10 h-10 rounded-xl bg-white p-1 flex items-center justify-center shadow-sm shrink-0">
+                <img
+                  src="/logo.png"
+                  alt="Logo CV Nia Jaya Abadi"
+                  className="w-full h-full object-contain"
+                />
               </div>
               <div className="leading-tight">
                 <span className="block text-base font-bold text-white tracking-tight">
@@ -59,6 +63,7 @@ export default function Footer() {
                 href={COMPANY_INFO.inaprocUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => trackEvent("click_inaproc", { location: "footer_cta" })}
                 className="inline-flex items-center gap-2 bg-brand-red hover:bg-red-700 text-white font-semibold px-3.5 py-2 rounded-xl text-xs shadow-sm transition"
               >
                 <Store className="w-4 h-4" />
@@ -146,6 +151,7 @@ export default function Footer() {
                     href={getWhatsAppUrl("Halo CV Nia Jaya Abadi, saya ingin konsultasi pengadaan sparepart.")}
                     target="_blank"
                     rel="noreferrer"
+                    onClick={() => trackEvent("click_whatsapp", { location: "footer_phone" })}
                     className="text-white font-medium hover:text-brand-blue transition"
                   >
                     {COMPANY_INFO.phoneDisplay}

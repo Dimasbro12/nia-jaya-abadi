@@ -2,6 +2,7 @@
 
 import { MessageCircle } from "lucide-react";
 import { getWhatsAppUrl } from "@/data/company";
+import { trackEvent } from "@/lib/site";
 
 export default function FloatingWhatsApp() {
   const waUrl = getWhatsAppUrl(
@@ -13,6 +14,11 @@ export default function FloatingWhatsApp() {
       href={waUrl}
       target="_blank"
       rel="noopener noreferrer"
+      onClick={() =>
+        trackEvent("click_whatsapp", {
+          location: "floating_button",
+        })
+      }
       aria-label="Hubungi Kami via WhatsApp"
       className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 flex items-center gap-2 sm:gap-2.5 bg-[#25D366] hover:bg-[#1ebe5d] text-white font-semibold text-sm p-3.5 sm:pl-4 sm:pr-5 sm:py-3.5 rounded-full shadow-lg hover:shadow-xl transition-all group"
     >
