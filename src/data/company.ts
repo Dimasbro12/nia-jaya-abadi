@@ -29,9 +29,9 @@ export const COMPANY_INFO = {
   address:
     "Jl. Poros Pallangga No. 27, Desa/Kel. Mangalli, Kec. Pallangga, Kab. Gowa, Provinsi Sulawesi Selatan 92161",
   shortAddress: "Jl. Poros Pallangga No. 27, Mangalli, Pallangga, Kab. Gowa",
-  phone: "085240103030",
-  phoneDisplay: "0852-4010-3030",
-  whatsappNumber: "6285240103030",
+  phone: "085240703030",
+  phoneDisplay: "0852-4070-3030",
+  whatsappNumber: "6285240703030",
   email: "niajaya875@gmail.com",
   workHours: "Senin – Sabtu, 08.00 – 17.00 WITA",
   mapQuery: "Jl.+Poros+Pallangga+No.+27+Mangalli+Pallangga+Gowa+Sulawesi+Selatan",
