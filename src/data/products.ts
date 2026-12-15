@@ -599,30 +599,7 @@ export const INITIAL_PRODUCTS: Product[] = [
   },
 ];
 
-export const INITIAL_RFQS: RfqMessage[] = [
-  {
-    id: "RFQ-2026-001",
-    createdAt: "2026-12-08 09:30",
-    name: "Bpk. Hendra Wijaya",
-    institution: "Dinas Lingkungan Hidup Kab. Gowa",
-    phone: "081241223344",
-    email: "pengadaan.dlh@gowakab.go.id",
-    category: "Sistem Rem & Hidrolik",
-    items: "Permintaan penawaran 6 set Bak Rem Depan NKR 71 GPS, 4 set Bak Kopling Bawah Yusin, dan 10 galon Oli SAE 40.",
-    status: "Diproses",
-  },
-  {
-    id: "RFQ-2026-002",
-    createdAt: "2026-12-09 14:15",
-    name: "Ibu Rahmawati",
-    institution: "CV Mitra Konstruksi Gowa",
-    phone: "085399887766",
-    email: "procurement@mitrakonstruksi.id",
-    category: "Ban & Part Alat Berat",
-    items: "Mohon info ketersediaan Roller Atas Komatsu PC78 (4 unit) dan Gomok Cobra 15Kg (3 pail).",
-    status: "Baru",
-  },
-];
+export const INITIAL_RFQS: RfqMessage[] = [];
 
 export const LOCAL_PRODUCT_IMAGES = [
   "/products/bak-rem-depan-nkr71.jpg",

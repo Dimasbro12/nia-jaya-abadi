@@ -34,7 +34,7 @@ const StoreContext = createContext<StoreContextType | undefined>(undefined);
 const STORAGE_KEYS = {
   products: "nja_products_v1",
   categories: "nja_categories_v1",
-  rfqs: "nja_rfqs_v1",
+  rfqs: "nja_rfqs_v2",
 };
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {

@@ -37,6 +37,7 @@ export const COMPANY_INFO = {
   mapQuery: "Jl.+Poros+Pallangga+No.+27+Mangalli+Pallangga+Gowa+Sulawesi+Selatan",
   inaprocUrl: "https://katalog.inaproc.id/nia-jaya-abadi",
   inaprocLabel: "E-Katalog INAPROC",
+  spseUrl: "https://pengadaan.inaproc.id/spse",
 };
 
 export function getWhatsAppUrl(message: string): string {

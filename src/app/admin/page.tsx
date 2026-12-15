@@ -19,7 +19,7 @@ import {
   X,
 } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
-import { Category, LOCAL_PRODUCT_IMAGES, Product } from "@/data/products";
+import { Category, LOCAL_PRODUCT_IMAGES, Product, RfqMessage } from "@/data/products";
 import { COMPANY_INFO, KBLI_LIST } from "@/data/company";
 
 type TabType = "produk" | "kategori" | "rfq";
@@ -36,24 +36,29 @@ export default function AdminPage() {
   const {
     products,
     categories,
-    rfqs,
     addProduct,
     updateProduct,
     deleteProduct,
     addCategory,
     updateCategory,
     deleteCategory,
-    updateRfqStatus,
-    deleteRfq,
     resetDemoData,
   } = useStore();
 
+  const [authChecking, setAuthChecking] = useState(true);
+  const [authConfigured, setAuthConfigured] = useState(true);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [username, setUsername] = useState("admin");
-  const [password, setPassword] = useState("niajaya2024");
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [loginLoading, setLoginLoading] = useState(false);
   const [loginError, setLoginError] = useState("");
   const [activeTab, setActiveTab] = useState<TabType>("produk");
   const [searchProduct, setSearchProduct] = useState("");
+
+  // Real server-side RFQs
+  const [rfqs, setRfqs] = useState<RfqMessage[]>([]);
+  const [rfqStorageMode, setRfqStorageMode] = useState<"redis" | "memory">("memory");
+  const [rfqLoading, setRfqLoading] = useState(false);
 
   // Product modal state
   const [productModalOpen, setProductModalOpen] = useState(false);
@@ -85,35 +90,101 @@ export default function AdminPage() {
     sampleItems: "",
   });
 
-  useEffect(() => {
+  const fetchServerRfqs = async () => {
+    setRfqLoading(true);
     try {
-      if (sessionStorage.getItem("nja_admin_auth") === "true") {
-        setIsLoggedIn(true);
+      const res = await fetch("/api/rfq", { cache: "no-store" });
+      if (res.ok) {
+        const data = await res.json();
+        setRfqs(Array.isArray(data.items) ? data.items : []);
+        if (data.storageMode === "redis" || data.storageMode === "memory") {
+          setRfqStorageMode(data.storageMode);
+        }
       }
     } catch {
-      // ignore
-    }
-  }, []);
-
-  const handleLogin = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (username === "admin" && password === "niajaya2024") {
-      setIsLoggedIn(true);
-      setLoginError("");
-      try {
-        sessionStorage.setItem("nja_admin_auth", "true");
-      } catch {
-        // ignore
-      }
-    } else {
-      setLoginError("Username atau password salah. Gunakan admin / niajaya2024.");
+      // ignore network error
+    } finally {
+      setRfqLoading(false);
     }
   };
 
-  const handleLogout = () => {
-    setIsLoggedIn(false);
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const res = await fetch("/api/admin/session", { cache: "no-store" });
+        const data = await res.json();
+        if (!active) return;
+        setAuthConfigured(Boolean(data.configured));
+        setIsLoggedIn(Boolean(data.authenticated));
+        if (data.authenticated) {
+          fetchServerRfqs();
+        }
+      } catch {
+        if (active) setIsLoggedIn(false);
+      } finally {
+        if (active) setAuthChecking(false);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoginLoading(true);
+    setLoginError("");
     try {
-      sessionStorage.removeItem("nja_admin_auth");
+      const res = await fetch("/api/admin/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setLoginError(data.error || "Username atau password salah.");
+        return;
+      }
+      setIsLoggedIn(true);
+      setPassword("");
+      fetchServerRfqs();
+    } catch {
+      setLoginError("Gagal menghubungi server login. Silakan coba lagi.");
+    } finally {
+      setLoginLoading(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    try {
+      await fetch("/api/admin/logout", { method: "POST" });
+    } catch {
+      // ignore
+    }
+    setIsLoggedIn(false);
+    setRfqs([]);
+  };
+
+  const updateRfqStatus = async (id: string, status: RfqMessage["status"]) => {
+    setRfqs((prev) => prev.map((r) => (r.id === id ? { ...r, status } : r)));
+    try {
+      await fetch("/api/rfq", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, status }),
+      });
+    } catch {
+      // ignore
+    }
+  };
+
+  const deleteRfq = async (id: string) => {
+    setRfqs((prev) => prev.filter((r) => r.id !== id));
+    try {
+      await fetch(`/api/rfq?id=${encodeURIComponent(id)}`, {
+        method: "DELETE",
+      });
     } catch {
       // ignore
     }
@@ -210,6 +281,16 @@ export default function AdminPage() {
     setCatModalOpen(false);
   };
 
+  if (authChecking) {
+    return (
+      <div className="min-h-[70vh] bg-[#F8FAFC] flex items-center justify-center px-4 py-16">
+        <p className="text-sm text-slate-500 font-medium">
+          Memeriksa sesi admin...
+        </p>
+      </div>
+    );
+  }
+
   if (!isLoggedIn) {
     return (
       <div className="min-h-[80vh] bg-[#F8FAFC] flex items-center justify-center px-4 py-16">
@@ -222,9 +303,18 @@ export default function AdminPage() {
               Panel Admin CV Nia Jaya Abadi
             </h1>
             <p className="text-xs text-slate-500">
-              Kelola Katalog Produk Sparepart, Kategori NIB, dan Pesan RFQ Masuk
+              Akses khusus pengelola internal. Autentikasi terproteksi server.
             </p>
           </div>
+
+          {!authConfigured && (
+            <div className="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs text-amber-900 leading-relaxed">
+              <strong>Konfigurasi Server Belum Aktif:</strong> Tambahkan{" "}
+              <code>ADMIN_USERNAME</code>, <code>ADMIN_PASSWORD</code>, dan{" "}
+              <code>ADMIN_SESSION_SECRET</code> di Vercel Environment Variables
+              (Type: <strong>Secret</strong>), lalu klik <strong>Redeploy</strong>.
+            </div>
+          )}
 
           <form onSubmit={handleLogin} className="space-y-4">
             <div>
@@ -234,8 +324,10 @@ export default function AdminPage() {
               <input
                 type="text"
                 required
+                autoComplete="username"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
+                placeholder="Masukkan username admin"
                 className="w-full px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-blue focus:bg-white"
               />
             </div>
@@ -246,8 +338,10 @@ export default function AdminPage() {
               <input
                 type="password"
                 required
+                autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                placeholder="Masukkan password admin"
                 className="w-full px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-blue focus:bg-white"
               />
             </div>
@@ -258,16 +352,12 @@ export default function AdminPage() {
 
             <button
               type="submit"
-              className="w-full bg-brand-blue hover:bg-brand-blueDark text-white font-semibold text-sm py-3 rounded-xl shadow-sm transition"
+              disabled={loginLoading || !authConfigured}
+              className="w-full bg-brand-blue hover:bg-brand-blueDark disabled:opacity-60 text-white font-semibold text-sm py-3 rounded-xl shadow-sm transition"
             >
-              Masuk ke Panel Admin
+              {loginLoading ? "Memverifikasi..." : "Masuk ke Panel Admin"}
             </button>
           </form>
-
-          <div className="bg-brand-blueSoft/70 rounded-xl p-3.5 text-xs text-slate-600 text-center">
-            Akun Default: <strong className="text-brand-blue">admin</strong> /{" "}
-            <strong className="text-brand-blue">niajaya2024</strong>
-          </div>
         </div>
       </div>
     );
@@ -308,6 +398,15 @@ export default function AdminPage() {
             >
               <ExternalLink className="w-3.5 h-3.5" />
               <span>Toko INAPROC</span>
+            </a>
+            <a
+              href={COMPANY_INFO.spseUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition"
+            >
+              <ExternalLink className="w-3.5 h-3.5" />
+              <span>SPSE INAPROC</span>
             </a>
             <button
               type="button"
@@ -556,9 +655,34 @@ export default function AdminPage() {
         {/* TAB 3: PESAN RFQ MASUK */}
         {activeTab === "rfq" && (
           <div className="space-y-4">
+            <div className="bg-white rounded-2xl px-5 py-3.5 shadow-card border border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+              <span className="text-slate-600">
+                Mode Penyimpanan RFQ:{" "}
+                <strong
+                  className={
+                    rfqStorageMode === "redis"
+                      ? "text-emerald-700"
+                      : "text-amber-700"
+                  }
+                >
+                  {rfqStorageMode === "redis"
+                    ? "Cloud Database (Upstash Redis / Vercel KV — Permanen)"
+                    : "Server Memory Sementara (Hubungkan Upstash Redis di Vercel agar permanen)"}
+                </strong>
+              </span>
+              <button
+                type="button"
+                onClick={fetchServerRfqs}
+                disabled={rfqLoading}
+                className="text-brand-blue font-semibold hover:underline self-start sm:self-auto"
+              >
+                {rfqLoading ? "Memuat..." : "Muat Ulang RFQ"}
+              </button>
+            </div>
+
             {rfqs.length === 0 ? (
               <div className="bg-white rounded-3xl p-12 text-center shadow-card border border-slate-100 text-slate-500">
-                Belum ada pesan permintaan penawaran (RFQ) masuk.
+                Belum ada pesan permintaan penawaran (RFQ) asli yang masuk.
               </div>
             ) : (
               rfqs.map((rfq) => {

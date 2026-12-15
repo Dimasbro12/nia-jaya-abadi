@@ -84,7 +84,6 @@ export default function Footer() {
                 { href: "/layanan-nib", label: "Legalitas & 30 KBLI NIB" },
                 { href: "/projek", label: "Portofolio Pengadaan" },
                 { href: "/kontak", label: "Form Penawaran (RFQ)" },
-                { href: "/admin", label: "Panel Admin" },
               ].map((item) => (
                 <li key={item.href}>
                   <Link

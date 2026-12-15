@@ -30,7 +30,6 @@ export default function Navbar() {
     { href: "/layanan-nib", label: "Bidang NIB" },
     { href: "/projek", label: "Projek" },
     { href: "/kontak", label: "Kontak Kami" },
-    { href: "/admin", label: "Admin" },
   ];
 
   const isActive = (href: string) => {

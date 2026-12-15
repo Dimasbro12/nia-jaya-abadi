@@ -29,6 +29,8 @@ export default function KontakPage() {
   );
   const [items, setItems] = useState("");
   const [submittedId, setSubmittedId] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
 
   useEffect(() => {
     if (rfqDraftItems.length > 0 && !items) {
@@ -40,18 +42,43 @@ export default function KontakPage() {
     }
   }, [rfqDraftItems, items]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const created = addRfq({
-      name,
-      institution,
-      phone,
-      email,
-      category,
-      items,
-    });
-    setSubmittedId(created.id);
-    clearRfqDraftItems();
+    setSubmitting(true);
+    setSubmitError("");
+    try {
+      const res = await fetch("/api/rfq", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name,
+          institution,
+          phone,
+          email,
+          category,
+          items,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setSubmitError(data.error || "Gagal mengirim permintaan penawaran.");
+        return;
+      }
+      addRfq({
+        name,
+        institution,
+        phone,
+        email,
+        category,
+        items,
+      });
+      setSubmittedId(data.item?.id || "RFQ-OK");
+      clearRfqDraftItems();
+    } catch {
+      setSubmitError("Terjadi gangguan koneksi. Silakan klik tombol 'Kirim via WA' di bawah.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const buildWaMessage = () =>
@@ -364,13 +391,22 @@ export default function KontakPage() {
                     />
                   </div>
 
+                  {submitError && (
+                    <p className="text-xs font-medium text-brand-red bg-brand-redSoft px-3.5 py-2.5 rounded-xl">
+                      {submitError}
+                    </p>
+                  )}
+
                   <div className="flex flex-col sm:flex-row gap-3 pt-2">
                     <button
                       type="submit"
-                      className="flex-1 inline-flex items-center justify-center gap-2 bg-brand-blue hover:bg-brand-blueDark text-white font-semibold text-sm py-3.5 px-6 rounded-xl shadow-sm transition"
+                      disabled={submitting}
+                      className="flex-1 inline-flex items-center justify-center gap-2 bg-brand-blue hover:bg-brand-blueDark disabled:opacity-60 text-white font-semibold text-sm py-3.5 px-6 rounded-xl shadow-sm transition"
                     >
                       <Send className="w-4 h-4" />
-                      <span>Kirim Permintaan Penawaran</span>
+                      <span>
+                        {submitting ? "Mengirim..." : "Kirim Permintaan Penawaran"}
+                      </span>
                     </button>
                     <a
                       href={getWhatsAppUrl(

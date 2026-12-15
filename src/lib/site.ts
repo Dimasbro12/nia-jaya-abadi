@@ -1,6 +1,6 @@
 export const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") ||
-  "https://niajayaabadi.co.id";
+  "https://nia-jaya-abadi-nine.vercel.app";
 
 export const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_ID || "";
 
